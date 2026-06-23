@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Capitalist</title>
+    <style>
+        :root {
+            --bg-color: #020617;
+            --card-bg: #0f172a;
+            --text-color: #f8fafc;
+            --green: #10b981;
+            --red: #ef4444;
+            --accent: #3b82f6;
+            --orange: #f97316;
+            --purple: #a855f7;
+            --yellow: #eab308;
+            --teal: #14b8a6;
+            --dark-gray: #1e293b;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color); color: var(--text-color);
+            margin: 0; padding: 20px; line-height: 1.4; user-select: none;
+        }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(135deg, var(--card-bg), #020617);
+            padding: 15px 25px; border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.7); margin-bottom: 20px; border: 1px solid var(--dark-gray);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-next-day {
+            background: linear-gradient(135deg, var(--orange), #ea580c);
+            color: white; border: none; padding: 14px 28px; border-radius: 8px;
+            cursor: pointer; font-weight: bold; font-size: 16px;
+            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4); transition: all 0.2s;
+        }
+        .btn-next-day:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(234, 88, 12, 0.6); }
+
+        .stats-container {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px; margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--card-bg); padding: 12px; border-radius: 10px;
+            text-align: center; border: 1px solid var(--dark-gray); border-left: 4px solid var(--accent);
+        }
+        .stat-card.money { border-left-color: var(--green); }
+        .stat-card.debt { border-left-color: var(--red); }
+        .stat-card.career { border-left-color: var(--purple); }
+        .stat-card.network { border-left-color: var(--teal); }
+        .stat-card h3 { margin: 0 0 5px 0; font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+        .stat-card p { margin: 0; font-size: 18px; font-weight: bold; }
+
+        .main-layout { display: grid; grid-template-columns: 2.7fr 1fr; gap: 20px; }
+        @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
+
+        .panel { background: var(--card-bg); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--dark-gray); }
+        .panel h2 { margin-top: 0; border-bottom: 2px solid var(--dark-gray); padding-bottom: 10px; font-size: 18px; color: var(--orange); }
+
+        .tabs { display: flex; gap: 6px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+        .tab-btn {
+            background: #0f172a; color: white; border: 1px solid var(--dark-gray);
+            padding: 10px 14px; border-radius: 6px; cursor: pointer; white-space: nowrap; font-size: 13px;
+        }
+        .tab-btn.active { background: var(--accent); border-color: var(--accent); font-weight: bold; }
+
+        .search-container { display: flex; gap: 10px; margin-bottom: 15px; }
+        .search-input {
+            flex: 1; background: #020617; color: white; border: 1px solid var(--dark-gray);
+            padding: 10px 15px; border-radius: 6px; font-size: 14px;
+        }
+        .search-input:focus { border-color: var(--accent); outline: none; }
+
+        .table-wrapper { max-height: 500px; overflow-y: auto; border: 1px solid var(--dark-gray); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px; border-bottom: 1px solid var(--dark-gray); font-size: 13px; }
+        th { color: #94a3b8; background-color: #020617; position: sticky; top: 0; z-index: 10; }
+
+        .input-qty { width: 70px; background: #020617; color: white; border: 1px solid #475569; padding: 4px; border-radius: 4px; text-align: center; font-size: 12px; }
+        .btn { color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; }
+        .btn:disabled { background-color: #334155 !important; color: #64748b !important; cursor: not-allowed; }
+        .btn-buy { background-color: var(--green); }
+        .btn-sell { background-color: var(--red); }
+        .btn-action { background-color: var(--accent); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .up { color: var(--green); font-weight: bold; }
+        .down { color: var(--red); font-weight: bold; }
+        .lock-badge { background: #451a03; color: #fb923c; padding: 3px 8px; border-radius: 4px; border: 1px solid #7c2d12; font-size: 11px; font-weight: bold; }
+
+        .valuation-badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .val-undervalued { background-color: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+        .val-overvalued { background-color: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #020617; width: 90%; max-width: 700px; height: 75vh; border-radius: 16px; border: 2px solid var(--orange); display: flex; flex-direction: column; overflow: hidden; }
+        .modal-header { background: #0f172a; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--orange); }
+        .log-box { flex: 1; padding: 20px; overflow-y: auto; font-family: 'Courier New', monospace; background-color: #02040a; }
+        
+        .log-entry { margin-bottom: 8px; padding: 8px; border-radius: 6px; background: #0f172a; font-size: 12.5px; border-left: 4px solid #475569; }
+        .log-entry.buy { border-left-color: var(--green); }
+        .log-entry.sell { border-left-color: var(--red); }
+        .log-entry.news { border-left-color: var(--yellow); color: #fef08a; }
+        .log-entry.system { border-left-color: var(--accent); }
+
+        .hidden { display: none !important; }
+        .card-item { background: #020617; padding: 15px; border-radius: 8px; border: 1px solid var(--dark-gray); margin-bottom: 12px; }
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 12px 20px; border-radius: 8px; color: white; font-weight: bold; font-size: 13px; min-width: 250px; }
+
+        #quick-log-container { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .mini-feed { padding: 6px 10px; border-radius: 4px; background: #020617; font-size: 11.5px; border-left: 3px solid #475569; }
+        .mini-feed.news { border-left-color: var(--yellow); color: #fef08a; }
+        .mini-feed.buy { border-left-color: var(--green); }
+        .mini-feed.sell { border-left-color: var(--red); }
+        .mini-feed.tax { border-left-color: var(--purple); color: #e9d5ff; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <header>
+        <div>
+            <h1 style="margin:0; font-size: 24px; color: var(--orange);">The Capitalist</h1>
+            <small style="color: #94a3b8;">Advanced Financial & Invesment Simulation</small>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-action" style="padding: 10px 15px;" onclick="saveGameManual()">💾 MANUAL SAVE</button>
+            <button class="btn btn-sell" style="padding: 10px 15px;" onclick="resetGameData()">🔄 RESET DATA</button>
+            <button class="btn-next-day" onclick="nextDay()">HARI BERIKUTNYA⏩</button>
+        </div>
+    </header>
+
+    <div class="stats-container">
+        <div class="stat-card money">
+            <h3>Uang</h3>
+            <p id="txt-cash">$10,000.00</p>
+        </div>
+        <div class="stat-card debt">
+            <h3>Utang Bank</h3>
+            <p id="txt-debt">$0.00</p>
+        </div>
+        <div class="stat-card">
+            <h3>Kalender</h3>
+            <p id="txt-date">1 Januari 1990</p>
+        </div>
+        <div class="stat-card career">
+            <h3>Jabatan</h3>
+            <p id="txt-job">Unemployed</p>
+        </div>
+        <div class="stat-card network">
+            <h3>Relasi & Analisis</h3>
+            <p id="txt-network">🤝 0 | 🧠 0 Pts</p>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab(event, 'tab-market')">📊 Pasar Saham</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-property')">🏢 Real Estate</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-corporate')">🏭 Korporasi & Akuisisi</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-network')">🤝 Relasi</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-bank')">💰 Bank</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-career')">✉️ Lowongan Kerja</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-analyze')">☎ Riset Berisiko</button>
+            </div>
+
+            <div id="tab-market" class="panel">
+                <h2>Perdagangan Global</h2>
+                
+                <div class="search-container">
+                    <input type="text" id="market-search" class="search-input" placeholder="🔍 Cari kode emiten atau nama perusahaan saham..." oninput="updateUI()">
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aset / Kode</th>
+                                <th>Sektor</th>
+                                <th>Harga Pasar</th>
+                                <th>P/E Efektif</th>
+                                <th>Valuasi</th>
+                                <th>Kepemilikan</th>
+                                <th>Kuantitas</th>
+                                <th>Aksi Operasional</th>
+                            </tr>
+                        </thead>
+                        <tbody id="market-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-property" class="panel hidden">
+                <h2>Portofolio Real Estate Progresif & Komersial</h2>
+                <div id="property-list"></div>
+            </div>
+
+            <div id="tab-corporate" class="panel hidden">
+                <h2>Merger, Akuisisi & Otomatisasi Portofolio</h2>
+                <div style="background:#020617; padding:15px; border-radius:8px; border:1px solid var(--dark-gray); margin-bottom:15px;">
+                    <h3>🤖 Sewa Asisten Manajer Portofolio</h3>
+                    <p style="font-size:12px; color:#94a3b8;">Membeli aset secara otomatis (10 unit) jika berstatus "Murah" / Undervalued ekstrim di awal bulan.</p>
+                    <button id="btn-auto-manager" class="btn btn-action" onclick="toggleAutoManager()">Sewa Asisten ($500/Bulan)</button>
+                    <span id="status-auto-manager" style="margin-left:10px; font-weight:bold; color:var(--red);">NONAKTIF</span>
+                </div>
+                <div id="corporate-list"></div>
+            </div>
+
+            <div id="tab-network" class="panel hidden">
+                <h2>Hub Lobi & Fitur Bocoran Pasar</h2>
+                <div style="background:#1e1b4b; padding:15px; border-radius:8px; border:1px solid var(--purple); margin-bottom:15px;">
+                    <h3>🕵️ Fitur Bocoran Kongkalikong (*Insider Trading Hint*)</h3>
+                    <p style="font-size:12px; color:#c084fc;">Gunakan koneksi sirkel elit untuk mengetahui emiten yang akan dimanipulasi esok hari. Meningkatkan Risiko Audit Ditjen Pajak sebesar +15%.</p>
+                    <button class="btn" style="background:var(--purple);" onclick="buyInsiderHint()">Beli Bocoran Rahasia ($1,500)</button>
+                </div>
+                <div id="network-list" style="display:grid; gap:12px;"></div>
+            </div>
+
+            <div id="tab-bank" class="panel hidden">
+                <h2>Manajemen Finansial Makro Bank</h2>
+                <div class="grid-2">
+                    <div style="background: #020617; padding:15px; border-radius:8px; border: 1px solid var(--dark-gray);">
+                        <h3>Kredit Plafon Eksekutif</h3>
+                        <p>Limit Maksimal Anda: <span id="txt-credit-limit" class="up">$1,000</span></p>
+                        <input type="number" id="input-borrow" class="input-qty" style="width:120px;" placeholder="Nominal" min="1">
+                        <button class="btn btn-sell" onclick="borrowMoney()">Ambil Pinjaman</button>
+                        <hr style="border-color:var(--dark-gray); margin:15px 0;">
+                        <input type="number" id="input-repay" class="input-qty" style="width:120px;" placeholder="Nominal" min="1">
+                        <button class="btn btn-buy" onclick="repayDebt()">Bayar Utang</button>
+                    </div>
+                    <div style="background: #020617; padding:15px; border-radius:8px; border: 1px solid var(--dark-gray);">
+                        <h3>Obligasi Terstruktur</h3>
+                        <input type="number" id="input-bond" class="input-qty" style="width:120px;" placeholder="Nominal" min="1">
+                        <button class="btn btn-action" onclick="buyBond()">Beli Obligasi (30 Hari, Kupon 5%)</button>
+                        <h4 style="margin-top:15px;">Daftar Portofolio Obligasi:</h4>
+                        <div id="bonds-list" style="font-size:12px; color:var(--yellow)">Tidak ada obligasi aktif.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-career" class="panel hidden">
+                <h2>Bursa Karir Komprehensif (12 Tingkatan Jabatan)</h2>
+                <div id="career-list" style="display:grid; gap:12px;"></div>
+            </div>
+
+            <div id="tab-analyze" class="panel hidden">
+                <h2>Pusat Riset Fundamental Emiten Emisi Saham</h2>
+                <button class="btn btn-action" style="padding:10px 20px;" onclick="generateAnalysisQuest()">Buka Riset Prospektus Ringkas</button>
+                <div id="analysis-quest-container"></div>
+            </div>
+        </div>
+
+        <div>
+            <button class="btn" style="background: var(--orange); width: 100%; padding: 15px; font-size: 14px; border-radius: 8px; font-weight: bold; margin-bottom: 20px;" onclick="toggleLogModal(true)">
+                📜 LOG HISTORIS
+            </button>
+            
+            <div class="panel" style="background: #1a102f; border: 1px solid var(--purple);">
+                <h2>Indikator Pajak & Audit</h2>
+                <p>Estimasi Pajak Bulanan: <span id="txt-tax-bill" class="down">$0</span></p>
+                <p>Risiko Audit Finansial: <span id="txt-audit-risk" style="color:var(--yellow); font-weight:bold;">0%</span></p>
+                <button class="btn btn-action" style="background:var(--purple); width:100%;" onclick="payTaxVoluntarily()">Sewa Konsultan Pajak ($1,000 / Mengurangi 20% Risiko Audit)</button>
+            </div>
+
+            <div class="panel">
+                <h2>Live Berita Global</h2>
+                <div id="quick-log-container"></div>
+            </div>
+            <div class="panel" style="font-size: 13px;">
+                <h2>Indikator Arus Kas Bulanan (Net)</h2>
+                <p>Gaji Pokok: <span id="summary-salary" class="up">$0</span></p>
+                <p>Pendapatan Sewa Properti: <span id="summary-rent" class="up">$0</span></p>
+                <p>Dividen Korporasi: <span id="summary-dividend" class="up">$0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="log-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="margin:0; color:var(--orange);" id="modal-title">LOG JALUR INVESTASI BERKALA</h2>
+                <button class="btn btn-sell" style="padding: 8px 16px;" onclick="toggleLogModal(false)">TUTUP</button>
+            </div>
+            <div class="log-box" id="log-target"></div>
+        </div>
+    </div>
+
+    <script>
+        let game = {
+            cash: 10000.00, debt: 0.00, year: 1990, month: 1, day: 1,
+            jobName: "Unemployed", salary: 0, analysisScore: 0, networkScore: 0,
+            logs: [], bonds: [], autoManagerActive: false,
+            auditRisk: 0, estimatedTax: 0
+        };
+
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        // 74 EMITEN STRUKTUR ASLI NYATA
+        const assets = [
+            // --- TEKNOLOGI & HARDWARE ---
+            { id: "AAPL", name: "Apple Computer Inc.", price: 1.20, type: "Teknologi", pe: 12.0, basePe: 12.0, volatility: 0.035, owned: 0 },
+            { id: "MSFT", name: "Microsoft Corporation", price: 0.80, type: "Teknologi", pe: 15.0, basePe: 15.0, volatility: 0.04, owned: 0 },
+            { id: "IBM", name: "IBM Blue Chip Giant", price: 22.00, type: "Teknologi", pe: 10.5, basePe: 10.5, volatility: 0.015, owned: 0 },
+            { id: "INTC", name: "Intel Semiconductors", price: 1.50, type: "Teknologi", pe: 11.2, basePe: 11.2, volatility: 0.03, owned: 0 },
+            { id: "HPQ", name: "Hewlett-Packard Co.", price: 3.50, type: "Teknologi", pe: 10.0, basePe: 10.0, volatility: 0.02, owned: 0 },
+            { id: "CSCO", name: "Cisco Systems Network", price: 0.08, type: "Teknologi", pe: 19.0, basePe: 19.0, volatility: 0.06, owned: 0 },
+            { id: "ORCL", name: "Oracle Database Corp.", price: 0.25, type: "Teknologi", pe: 16.0, basePe: 16.0, volatility: 0.05, owned: 0 },
+            { id: "SONY", name: "Sony Corp Electronic", price: 18.50, type: "Teknologi", pe: 13.0, basePe: 13.0, volatility: 0.02, owned: 0 },
+            { id: "TXN", name: "Texas Instruments", price: 2.30, type: "Teknologi", pe: 11.5, basePe: 11.5, volatility: 0.025, owned: 0 },
+            { id: "AMD", name: "Advanced Micro Devices", price: 3.80, type: "Teknologi", pe: 14.0, basePe: 14.0, volatility: 0.055, owned: 0 },
+            { id: "CSRA", name: "Computer Sciences Corp", price: 5.20, type: "Teknologi", pe: 10.2, basePe: 10.2, volatility: 0.02, owned: 0 },
+            { id: "MU", name: "Micron Technology", price: 2.10, type: "Teknologi", pe: 12.8, basePe: 12.8, volatility: 0.05, owned: 0 },
+            { id: "MOT", name: "Motorola Mobility", price: 6.40, type: "Teknologi", pe: 13.2, basePe: 13.2, volatility: 0.03, owned: 0 },
+
+            // --- ENERGI & INDUSTRI BERAT ---
+            { id: "XOM", name: "Exxon Mobil Corp.", price: 11.50, type: "Energi", pe: 8.5, basePe: 8.5, volatility: 0.015, owned: 0 },
+            { id: "CVX", name: "Chevron Corporation", price: 13.20, type: "Energi", pe: 9.0, basePe: 9.0, volatility: 0.018, owned: 0 },
+            { id: "BP", name: "British Petroleum", price: 9.80, type: "Energi", pe: 8.1, basePe: 8.1, volatility: 0.02, owned: 0 },
+            { id: "RDSA", name: "Royal Dutch Shell", price: 15.50, type: "Energi", pe: 9.2, basePe: 9.2, volatility: 0.012, owned: 0 },
+            { id: "COP", name: "ConocoPhillips", price: 7.20, type: "Energi", pe: 8.8, basePe: 8.8, volatility: 0.022, owned: 0 },
+            { id: "E", name: "ENI S.p.A.", price: 12.00, type: "Energi", pe: 8.0, basePe: 8.0, volatility: 0.018, owned: 0 },
+            { id: "SLB", name: "Schlumberger Ltd.", price: 14.00, type: "Energi", pe: 11.0, basePe: 11.0, volatility: 0.025, owned: 0 },
+            { id: "HAL", name: "Halliburton Company", price: 8.50, type: "Energi", pe: 10.5, basePe: 10.5, volatility: 0.028, owned: 0 },
+
+            // --- PERBANKAN & FINANSIAL ---
+            { id: "JPM", name: "JP Morgan Chase Bank", price: 4.50, type: "Finansial", pe: 9.5, basePe: 9.5, volatility: 0.018, owned: 0 },
+            { id: "BAC", name: "Bank of America Corp.", price: 2.80, type: "Finansial", pe: 8.8, basePe: 8.8, volatility: 0.02, owned: 0 },
+            { id: "C", name: "Citigroup Banking Group", price: 5.50, type: "Finansial", pe: 9.0, basePe: 9.0, volatility: 0.022, owned: 0 },
+            { id: "GS", name: "Goldman Sachs Group", price: 18.00, type: "Finansial", pe: 11.0, basePe: 11.0, volatility: 0.025, owned: 0 },
+            { id: "MS", name: "Morgan Stanley Corp.", price: 6.20, type: "Finansial", pe: 10.2, basePe: 10.2, volatility: 0.024, owned: 0 },
+            { id: "HSBC", name: "HSBC Holdings Asia-UK", price: 3.90, type: "Finansial", pe: 9.8, basePe: 9.8, volatility: 0.012, owned: 0 },
+            { id: "WFC", name: "Wells Fargo & Co.", price: 1.80, type: "Finansial", pe: 8.5, basePe: 8.5, volatility: 0.02, owned: 0 },
+            { id: "AXP", name: "American Express", price: 8.00, type: "Finansial", pe: 12.0, basePe: 12.0, volatility: 0.018, owned: 0 },
+            { id: "AIG", name: "American International Group", price: 15.00, type: "Finansial", pe: 10.0, basePe: 10.0, volatility: 0.015, owned: 0 },
+
+            // --- KONSUMER & MANUFAKTUR ---
+            { id: "KO", name: "Coca-Cola Corporation", price: 4.20, type: "Konsumer", pe: 16.5, basePe: 16.5, volatility: 0.012, owned: 0 },
+            { id: "PEP", name: "PepsiCo Beverages", price: 3.80, type: "Konsumer", pe: 15.0, basePe: 15.0, volatility: 0.014, owned: 0 },
+            { id: "WMT", name: "Walmart Discount Stores", price: 2.90, type: "Konsumer", pe: 17.0, basePe: 17.0, volatility: 0.015, owned: 0 },
+            { id: "PG", name: "Procter & Gamble Giant", price: 7.50, type: "Konsumer", pe: 15.8, basePe: 15.8, volatility: 0.01, owned: 0 },
+            { id: "UNVR", name: "Unilever Consumer Goods", price: 6.80, type: "Konsumer", pe: 14.5, basePe: 14.5, volatility: 0.011, owned: 0 },
+            { id: "MCD", name: "McDonald's Corporation", price: 5.10, type: "Konsumer", pe: 16.0, basePe: 16.0, volatility: 0.013, owned: 0 },
+            { id: "MO", name: "Altria Group (Philip Morris)", price: 8.20, type: "Konsumer", pe: 9.5, basePe: 9.5, volatility: 0.018, owned: 0 },
+            { id: "NKE", name: "Nike Inc Athletic", price: 1.40, type: "Konsumer", pe: 15.5, basePe: 15.5, volatility: 0.03, owned: 0 },
+            { id: "DIS", name: "The Walt Disney Co.", price: 6.50, type: "Konsumer", pe: 16.8, basePe: 16.8, volatility: 0.02, owned: 0 },
+            { id: "F", name: "Ford Motor Automotive", price: 3.20, type: "Manufaktur", pe: 7.5, basePe: 7.5, volatility: 0.025, owned: 0 },
+            { id: "GE", name: "General Electric Holding", price: 5.50, type: "Manufaktur", pe: 11.5, basePe: 11.5, volatility: 0.016, owned: 0 },
+            { id: "GM", name: "General Motors", price: 8.00, type: "Manufaktur", pe: 7.0, basePe: 7.0, volatility: 0.024, owned: 0 },
+            { id: "CAT", name: "Caterpillar Inc.", price: 4.80, type: "Manufaktur", pe: 10.0, basePe: 10.0, volatility: 0.022, owned: 0 },
+            { id: "BA", name: "Boeing Aerospace", price: 9.20, type: "Manufaktur", pe: 12.2, basePe: 12.2, volatility: 0.018, owned: 0 },
+            { id: "MMM", name: "3M Company Multinational", price: 14.00, type: "Manufaktur", pe: 13.5, basePe: 13.5, volatility: 0.012, owned: 0 },
+
+            // --- FARMASI, TRANSPORTASI & INFRASTRUKTUR ---
+            { id: "JNJ", name: "Johnson & Johnson", price: 6.20, type: "Farmasi", pe: 14.0, basePe: 14.0, volatility: 0.011, owned: 0 },
+            { id: "PFE", name: "Pfizer Pharmaceuticals", price: 2.50, type: "Farmasi", pe: 13.2, basePe: 13.2, volatility: 0.02, owned: 0 },
+            { id: "MRK", name: "Merck & Co Inc", price: 8.00, type: "Farmasi", pe: 12.8, basePe: 12.8, volatility: 0.015, owned: 0 },
+            { id: "BMY", name: "Bristol-Myers Squibb", price: 9.50, type: "Farmasi", pe: 12.0, basePe: 12.0, volatility: 0.016, owned: 0 },
+            { id: "UPS", name: "United Parcel Service", price: 12.00, type: "Transportasi", pe: 13.0, basePe: 13.0, volatility: 0.014, owned: 0 },
+            { id: "FDX", name: "FedEx Corporation", price: 16.50, type: "Transportasi", pe: 14.2, basePe: 14.2, volatility: 0.025, owned: 0 },
+            { id: "LUV", name: "Southwest Airlines", price: 1.10, type: "Transportasi", pe: 11.0, basePe: 11.0, volatility: 0.045, owned: 0 },
+            { id: "T", name: "AT&T Telecommunication", price: 18.00, type: "Infrastruktur", pe: 9.0, basePe: 9.0, volatility: 0.01, owned: 0 },
+            { id: "VZ", name: "Verizon Communications", price: 14.20, type: "Infrastruktur", pe: 9.5, basePe: 9.5, volatility: 0.012, owned: 0 },
+
+            // --- KOMODITAS ---
+            { id: "GOLD", name: "Emas Spot (Per Troy Oz)", price: 380.00, type: "Komoditas", pe: null, volatility: 0.008, owned: 0 },
+            { id: "SLVR", name: "Perak Spot (Silver)", price: 5.20, type: "Komoditas", pe: null, volatility: 0.018, owned: 0 },
+            { id: "OIL", name: "Minyak Mentah West Texas", price: 22.00, type: "Komoditas", pe: null, volatility: 0.03, owned: 0 },
+            { id: "COPPER", name: "Tembaga Industri LME", price: 1.10, type: "Komoditas", pe: null, volatility: 0.022, owned: 0 },
+            { id: "PLT", name: "Platinum Metal Premium", price: 420.00, type: "Komoditas", pe: null, volatility: 0.012, owned: 0 },
+
+            // --- FOREX ---
+            { id: "USDJPY", name: "Valas USD / Japanese Yen", price: 145.00, type: "Forex", pe: null, volatility: 0.004, owned: 0 },
+            { id: "EURUSD", name: "Valas Euro / US Dollar", price: 1.15, type: "Forex", pe: null, volatility: 0.004, owned: 0 },
+            { id: "GBPUSD", name: "Valas British Pound Sterling", price: 1.65, type: "Forex", pe: null, volatility: 0.005, owned: 0 },
+
+            // --- PROTO-DIGITAL ---
+            { id: "BTC", name: "Cryptographic Prototype Node", price: 0.01, type: "Digital Assets", pe: null, volatility: 0.08, owned: 0 },
+            { id: "ETH", name: "Decentralized Virtual Engine", price: 0.01, type: "Digital Assets", pe: null, volatility: 0.10, owned: 0 },
+            { id: "LTC", name: "Scrypt Network Token", price: 0.01, type: "Digital Assets", pe: null, volatility: 0.09, owned: 0 },
+            { id: "XRP", name: "Interbank Protocol Unit", price: 0.01, type: "Digital Assets", pe: null, volatility: 0.12, owned: 0 },
+            { id: "ADA", name: "Cardano Settlement Node", price: 0.01, type: "Digital Assets", pe: null, volatility: 0.11, owned: 0 },
+            { id: "DOT", name: "Polkadot Multi-Chain Link", price: 0.01, type: "Digital Assets", pe: null, volatility: 0.12, owned: 0 },
+            { id: "DOGE", name: "Meme Cryptographic Proof", price: 0.001, type: "Digital Assets", pe: null, volatility: 0.15, owned: 0 }
+        ];
+
+        // 10 PROPERTI KOMERSIAL
+        const properties = [
+            { id: "prop1", name: "Ruko Sub-Urban Kelontong", price: 25000, rent: 250, reqNet: 0, reqAna: 0, owned: 0, desc: "Aset retail komersial pinggiran kota." },
+            { id: "prop2", name: "Apartemen Pusat Kota Loft", price: 95000, rent: 950, reqNet: 10, reqAna: 5, owned: 0, desc: "Hunian vertikal kelas menengah di distrik finansial." },
+            { id: "prop3", name: "Gedung Kantor Premium Sudirman", price: 450000, rent: 4500, reqNet: 25, reqAna: 20, owned: 0, desc: "Pencakar langit berstruktur baja premium." },
+            { id: "prop4", name: "Mega Resort Mandalika Paradise", price: 3500000, rent: 38000, reqNet: 60, reqAna: 50, owned: 0, desc: "Kawasan resort pariwisata luar biasa eksklusif." },
+            { id: "prop5", name: "Metropolitan District Smart City Hub", price: 42000000, rent: 510000, reqNet: 150, reqAna: 120, owned: 0, desc: "Super-blok perkotaan terintegrasi berharga puluhan juta dollar." },
+            { id: "prop6", name: "Kawasan Pergudangan Logistik Juanda", price: 120000, rent: 1400, reqNet: 15, reqAna: 10, owned: 0, desc: "Sangat bersinergi jika Anda memiliki Perusahaan Rantai Pasok Kargo." },
+            { id: "prop7", name: "Pusat Data (Data Center) Silicon Tech", price: 1200000, rent: 15000, reqNet: 40, reqAna: 40, owned: 0, desc: "Infrastruktur server hosting berskala komersial global." },
+            { id: "prop8", name: "Kawasan Kilang Pengolahan Minyak Bontang", price: 18000000, rent: 220000, reqNet: 90, reqAna: 100, owned: 0, desc: "Aset energi riil berskala makro dengan hasil konstan." },
+            { id: "prop9", name: "Pelabuhan Internasional Tanjung Perak Hub", price: 95000000, rent: 1300000, reqNet: 180, reqAna: 160, owned: 0, desc: "Pusat transit distribusi logistik maritim antar benua." },
+            { id: "prop10", name: "Pulau Reklamasi Finansial Offshore", price: 350000000, rent: 5500000, reqNet: 300, reqAna: 250, owned: 0, desc: "Wilayah bebas pajak berdaulat untuk melipatgandakan likuiditas korporasi." }
+        ];
+
+        // 8 KORPORASI
+        const corporates = [
+            { id: "corp1", name: "PT Sinar Logistik Swasta", price: 150000, dividend: 2200, reqNet: 15, reqAna: 10, owned: false, desc: "Perusahaan rantai pasok kargo nasional. *Sinergi: ...*" },
+            { id: "corp2", name: "Nusantara Manufaktur Heavy Industry", price: 650000, dividend: 11000, reqNet: 35, reqAna: 30, owned: false, desc: "Manufaktur turbin pembangkit listrik skala besar." },
+            { id: "corp3", name: "Mega Media Broadcasting Corp", price: 6000000, dividend: 125000, reqNet: 80, reqAna: 70, owned: false, desc: "Konglomerasi stasiun televisi nasional terintegrasi." },
+            { id: "corp4", name: "Apex Petrochemical Global Ltd", price: 75000000, dividend: 1850000, reqNet: 200, reqAna: 180, owned: false, desc: "Raksasa pengolahan minyak bumi dan kimia mentah global." },
+            { id: "corp5", name: "BioPharma Genomics Laboratories", price: 2500000, dividend: 48000, reqNet: 50, reqAna: 60, owned: false, desc: "Holding penelitian rekayasa genetika dan paten obat klinis." },
+            { id: "corp6", name: "Ampera Aerospace & Satellites", price: 22000000, dividend: 450000, reqNet: 120, reqAna: 110, owned: false, desc: "Monopoli industri peluncuran satelit komunikasi orbit rendah." },
+            { id: "corp7", name: "Federal Gold Bullion Bank", price: 190000000, dividend: 4200000, reqNet: 220, reqAna: 200, owned: false, desc: "Lembaga penjamin kliring emas batangan dan cadangan devisa." },
+            { id: "corp8", name: "Global Bank Sentral Swasta Consortium", price: 1200000000, dividend: 30000000, reqNet: 400, reqAna: 350, owned: false, desc: "Otoritas tertinggi pencetak likuiditas mata uang dunia. Kekuasaan mutlak kapitalisme." }
+        ];
+
+        // 10 SIRKEL VIP
+        const networkVIP = [
+            { id: "net1", name: "Makan Dinner Bankir Kredit Lokal", cost: 2500, points: 10, minReqNet: 0, desc: "Lobi tingkat dasar untuk menaikkan plafon kredit pinjaman personal." },
+            { id: "net2", name: "Pertemuan VIP Ketua Asosiasi Dagang", cost: 12000, points: 30, minReqNet: 20, desc: "Membuka akses sirkel relasi pengusaha manufaktur regional papan atas." },
+            { id: "net3", name: "Sponsori Main Golf Pemilik Grup Media", cost: 75000, points: 70, minReqNet: 50, desc: "Mendekati taipan media informasi untuk mempermudah merger." },
+            { id: "net4", name: "Gala Dinner Privat Konsorsium Konglomerat", cost: 350000, points: 150, minReqNet: 100, desc: "Akses sirkel oligarki elit nasional pemilik aset puluhan juta dollar." },
+            { id: "net5", name: "Pertemuan Tertutup Bersama Menteri Finansial", cost: 1500000, points: 400, minReqNet: 220, desc: "Lobi regulasi makro ekonomi nasional langsung di balik pintu tertutup." },
+            { id: "net6", name: "Minum Teh Bersama Gubernur Bank Sentral", cost: 5000000, points: 650, minReqNet: 150, desc: "Mendapatkan informasi akurat mengenai pergerakan suku bunga sebelum rilis resmi." },
+            { id: "net7", name: "Pertemuan Rahasia Anggota Parlemen Senior", cost: 25000000, points: 1200, minReqNet: 300, desc: "Memengaruhi amandemen undang-undang tarif ekspor-impor perdagangan komoditas." },
+            { id: "net8", name: "Simposium Eksklusif Kepala Intelijen Global", cost: 100000000, points: 3000, minReqNet: 500, desc: "Membuka peta konflik geopolitik global untuk memanipulasi pasar minyak mentah." },
+            { id: "net9", name: "Pertemuan Tertutup dengan Perdana Menteri Asing", cost: 500000000, points: 8000, minReqNet: 1000, desc: "Akses konsesi tambang mineral dan privatisasi aset infrastruktur negara berkembang." },
+            { id: "net10", name: "Dewan Pengawas Agung Dinasti Finansial (Shadow Cabinet)", cost: 2000000000, points: 25000, minReqNet: 2500, desc: "Mengendalikan sirkel rahasia penentu arah kebijakan kapitalisme global." }
+        ];
+
+        const jobs = [
+            { id: "1", name: "Magang Data Entry", salary: 800, req: 0, reqNet: 0 },
+            { id: "2", name: "Staff Administrasi Kantor", salary: 1500, req: 5, reqNet: 0 },
+            { id: "3", name: "Asisten Analis Junior", salary: 2600, req: 15, reqNet: 5 },
+            { id: "4", name: "Analis Keuangan Senior", salary: 4200, req: 30, reqNet: 15 },
+            { id: "5", name: "Kepala Tim Riset Pasar", salary: 6500, req: 45, reqNet: 25 },
+            { id: "6", name: "Asisten Manajer Portofolio", salary: 9000, req: 60, reqNet: 40 },
+            { id: "7", name: "Manajer Aset Risiko Tinggi", salary: 14000, req: 80, reqNet: 55 },
+            { id: "8", name: "Direktur Investasi Wilayah", salary: 22000, req: 100, reqNet: 75 },
+            { id: "9", name: "Fund Manager Eksekutif Mega", salary: 45000, req: 120, reqNet: 95 },
+            { id: "10", name: "Wakil Presiden Korporasi", salary: 75000, req: 150, reqNet: 120 },
+            { id: "11", name: "Chief Financial Officer (CFO)", salary: 115000, req: 180, reqNet: 150 },
+            { id: "12", name: "Chief Executive Officer (CEO) Global", salary: 250000, req: 230, reqNet: 200 }
+        ];
+
+        const newsPool = [
+            { text: "Krisis geopolitik mendongkrak energi XOM & komoditas OIL secara masif!", impact: { "XOM": 0.12, "OIL": 0.15, "AAPL": -0.04 } },
+            { text: "Laju inflasi memanas, Bank Sentral menaikkan suku bunga acuan dunia.", impact: { "AAPL": -0.05, "MSFT": -0.04, "GOLD": 0.05 } },
+            { text: "Inovasi mikroprosesor meledak di pasar dunia, sektor teknologi melambung!", impact: { "AAPL": 0.11, "MSFT": 0.09, "INTC": 0.14 } }
+        ];
+
+        let currentQuest = null;
+
+        function showToast(msg, type = "success") {
+            let container = document.getElementById("toast-container");
+            let t = document.createElement("div"); t.className = "toast";
+            t.style.backgroundColor = type === "success" ? "var(--green)" : "var(--red)";
+            t.innerText = msg; container.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        // ==========================================
+        // PERSISTENCE SAVE ENGINE (LOCAL STORAGE)
+        // ==========================================
+        function saveGameToStorage() {
+            const saveObj = {
+                game: game,
+                assetsOwned: assets.map(a => ({ id: a.id, owned: a.owned, price: a.price, pe: a.pe })),
+                propertiesOwned: properties.map(p => ({ id: p.id, owned: p.owned })),
+                corporatesOwned: corporates.map(c => ({ id: c.id, owned: c.owned }))
+            };
+            localStorage.setItem("capitalist_mastery_1990_save", JSON.stringify(saveObj));
+        }
+
+        function loadGameFromStorage() {
+            const dataStr = localStorage.getItem("capitalist_mastery_1990_save");
+            if (!dataStr) return false;
+            try {
+                const saveObj = JSON.parse(dataStr);
+                game = saveObj.game;
+                
+                saveObj.assetsOwned.forEach(savedA => {
+                    let match = assets.find(a => a.id === savedA.id);
+                    if (match) {
+                        match.owned = savedA.owned;
+                        match.price = savedA.price;
+                        match.pe = savedA.pe;
+                    }
+                });
+
+                saveObj.propertiesOwned.forEach(savedP => {
+                    let match = properties.find(p => p.id === savedP.id);
+                    if (match) match.owned = savedP.owned;
+                });
+
+                saveObj.corporatesOwned.forEach(savedC => {
+                    let match = corporates.find(c => c.id === savedC.id);
+                    if (match) match.owned = savedC.owned;
+                });
+
+                return true;
+            } catch (e) {
+                console.error("Gagal load data: ", e);
+                return false;
+            }
+        }
+
+        function saveGameManual() {
+            saveGameToStorage();
+            showToast("💾 Progress game berhasil disimpan permanen di browser!");
+        }
+
+        function resetGameData() {
+            if (confirm("Apakah Anda yakin ingin meriset seluruh kemajuan bisnis dan menghapus database save?")) {
+                localStorage.removeItem("capitalist_mastery_1990_save");
+                location.reload();
+            }
+        }
+        // ==========================================
+
+        function toggleAutoManager() {
+            game.autoManagerActive = !game.autoManagerActive;
+            document.getElementById("status-auto-manager").innerText = game.autoManagerActive ? "AKTIF" : "NONAKTIF";
+            document.getElementById("status-auto-manager").style.color = game.autoManagerActive ? "var(--green)" : "var(--red)";
+            showToast(`Asisten manajer portofolio ${game.autoManagerActive ? 'aktif disewa':'dinonaktifkan'}`);
+            saveGameToStorage();
+        }
+
+        function buyInsiderHint() {
+            if (game.networkScore < 15) return showToast("Butuh lobi relasi sirkel minimal 15 Pts!", "error");
+            if (game.cash >= 1500) {
+                game.cash -= 1500;
+                game.auditRisk = Math.min(100, game.auditRisk + 15);
+                let stockAssets = assets.filter(a => a.pe !== null);
+                let stock = stockAssets[Math.floor(Math.random() * stockAssets.length)];
+                let upTrend = Math.random() > 0.5;
+                addLog("BERITA MAKRO", `[INSIDER] Bocoran sirkel elit menyatakan emiten ${stock.id} akan dimanipulasi esok hari. Risiko Audit Pajak meningkat!`, "news");
+                stock.price = upTrend ? stock.price * 1.25 : stock.price * 0.75;
+                if(stock.pe) stock.pe = upTrend ? stock.pe * 1.20 : stock.pe * 0.80;
+                showToast("Data rahasia disuntikkan! Risiko audit hukum bertambah.", "error");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else showToast("Uang kas lobi tidak cukup!", "error");
+        }
+
+        function payTaxVoluntarily() {
+            if (game.cash >= 1000) {
+                game.cash -= 1000;
+                game.auditRisk = Math.max(0, game.auditRisk - 20);
+                showToast("Konsultan memitigasi pembukuan Anda. Risiko audit turun 20%.");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else showToast("Kas tidak cukup!", "error");
+        }
+
+        function calculateTaxAndAudit() {
+            let assetValue = assets.reduce((acc, a) => acc + (a.price * a.owned), 0);
+            let propValue = properties.reduce((acc, p) => acc + (p.price * p.owned), 0);
+            let totalWealth = game.cash + assetValue + propValue;
+
+            let taxRate = 0.01; 
+            if (totalWealth > 10000000) taxRate = 0.05;
+            else if (totalWealth > 1000000) taxRate = 0.03;
+            else if (totalWealth > 100000) taxRate = 0.02;
+
+            game.estimatedTax = totalWealth * taxRate;
+
+            if (game.estimatedTax > 0) {
+                game.cash -= game.estimatedTax;
+                addLog("PAJAK", `Ditjen Pajak menarik setoran pajak progresif harian senilai ${formatUSD(game.estimatedTax)} (Rate: ${(taxRate*100)}%)`, "tax");
+            }
+
+            if (Math.random() * 100 < game.auditRisk) {
+                let penalty = totalWealth * 0.10;
+                game.cash -= penalty;
+                game.auditRisk = Math.floor(game.auditRisk / 2);
+                addLog("AUDIT IRS", `⚠️ PEMBUKUAN DI-AUDIT KARENA INSIDER TRADING! Anda terkena denda penalti pajak sebesar ${formatUSD(penalty)}`, "sell");
+                showToast(`🚨 Anda Terkena Audit Pajak! Denda: ${formatUSD(penalty)}`, "error");
+            }
+
+            if (game.cash < 0) {
+                addLog("KRISIS LIKUIDITAS", "⚠️ Saldo kas Anda minus! Sistem memicu likuidasi darurat aset portofolio.", "sell");
+                showToast("Krisis Likuiditas! Menjual aset otomatis untuk melunasi utang.", "error");
+                
+                for (let i = 0; i < assets.length; i++) {
+                    if (assets[i].owned > 0) {
+                        let unitsToSell = Math.min(assets[i].owned, Math.ceil(Math.abs(game.cash) / assets[i].price));
+                        game.cash += unitsToSell * assets[i].price;
+                        assets[i].owned -= unitsToSell;
+                        addLog("LIKUIDASI PAKSA", `Melikuidasi paksa ${unitsToSell} unit ${assets[i].id} demi memulihkan kas.`, "sell");
+                        if (game.cash >= 0) break;
+                    }
+                }
+                
+                if (game.cash < 0 && game.debt < (game.salary * 8)) {
+                    let emergencyLoan = Math.abs(game.cash);
+                    game.debt += emergencyLoan;
+                    game.cash = 0;
+                    addLog("BANK", `Bank menerbitkan talangan utang otomatis darurat sebesar ${formatUSD(emergencyLoan)}`, "system");
+                }
+            }
+        }
+
+        function applyMarketEquilibrium() {
+            let yearFactor = 1 + (0.05 / 365); 
+            assets.forEach(a => {
+                if (a.pe !== null) {
+                    let deviation = a.pe - a.basePe;
+                    let equilibriumCorrection = -deviation * 0.015;
+                    let randomWalk = (Math.random() - 0.5) * 2 * a.volatility;
+                    let netChange = randomWalk + equilibriumCorrection;
+                    a.price = Math.max(0.001, a.price * (1 + netChange) * yearFactor);
+                    a.pe = Math.max(1.0, a.pe * (1 + (Math.random() - 0.5) * 0.02 + equilibriumCorrection * 0.1));
+                } else {
+                    let drift = (Math.random() - 0.49) * 2 * a.volatility; 
+                    if (game.year >= 2005 && (a.type === "Digital Assets" || a.id === "AAPL" || a.id === "MSFT")) {
+                        drift += 0.004;
+                    }
+                    a.price = Math.max(0.0001, a.price * (1 + drift));
+                }
+            });
+        }
+
+        function nextDay() {
+            let maxDays = new Date(game.year, game.month, 0).getDate();
+            game.day++;
+
+            if (game.day > maxDays) {
+                game.day = 1; game.month++;
+                if (game.month > 12) {
+                    game.month = 1; game.year++;
+                    game.cash *= 0.97;
+                    addLog("SYSTEM", `Tahun baru ${game.year}. Inflasi mengikis simpanan tunai harian 3%`, "system");
+                    showToast("Inflasi tahunan terjadi: Kas menyusut 3%", "error");
+                }
+
+                let synergyBonus = corporates.find(c => c.id === "corp1" && c.owned) ? 1.25 : 1.0;
+                
+                let totalRent = properties.reduce((acc, p) => {
+                    let rentValue = p.rent * p.owned;
+                    if (p.id === "prop6") rentValue *= synergyBonus;
+                    return acc + rentValue;
+                }, 0);
+
+                let totalDividend = corporates.reduce((acc, c) => acc + (c.owned ? c.dividend : 0), 0);
+                let feeAuto = game.autoManagerActive ? 500 : 0;
+                let totalInflow = game.salary + totalRent + totalDividend - feeAuto;
+
+                game.cash += totalInflow;
+                addLog("BULANAN", `Pembukuan kas bulanan diperbarui: Net +${formatUSD(totalInflow)}`, "system");
+                
+                calculateTaxAndAudit();
+                showToast(`Siklus bulanan selesai!`, "success");
+            }
+
+            applyMarketEquilibrium();
+
+            if (game.autoManagerActive && game.day === 1) {
+                assets.forEach(a => {
+                    if (a.pe && a.pe < (a.basePe * 0.88) && game.cash > (a.price * 10)) {
+                        game.cash -= (a.price * 10); a.owned += 10;
+                        addLog("TRADING", `[AUTO-BUY] Asisten memborong 10 unit ${a.id} di harga diskon undervalued.`, "buy");
+                    }
+                });
+            }
+
+            if (Math.random() < 0.15) {
+                let news = newsPool[Math.floor(Math.random() * newsPool.length)];
+                addLog("BERITA MAKRO", news.text, "news");
+                assets.forEach(a => { if (news.impact[a.id]) a.price = Math.max(0.001, a.price * (1 + news.impact[a.id])); });
+            }
+
+            game.bonds.forEach((bond, idx) => {
+                bond.days--;
+                if (bond.days <= 0) {
+                    game.cash += bond.amount * 1.05;
+                    addLog("BANK", `Obligasi negara cair, dana ditarik +${formatUSD(bond.amount*1.05)}`, "system");
+                    showToast(`Obligasi cair: +${formatUSD(bond.amount*1.05)}`, "success");
+                    game.bonds.splice(idx, 1);
+                }
+            });
+
+            if (game.debt > 0) game.debt *= 1.0003;
+
+            // AUTOSAVE SETIAP HARI BERGANTI
+            saveGameToStorage();
+            updateUI(); renderQuickFeed();
+        }
+
+        function tradeAsset(index, isBuy, buyMax = false) {
+            let asset = assets[index];
+            let qty = 0;
+
+            if (buyMax && isBuy) {
+                qty = Math.floor(game.cash / asset.price);
+            } else {
+                let rawQty = document.getElementById(`qty-${asset.id}`).value;
+                qty = Math.floor(parseFloat(rawQty));
+            }
+            
+            if (isNaN(qty) || qty <= 0) {
+                showToast("Kuantitas input harus valid!", "error"); return;
+            }
+
+            let total = asset.price * qty;
+            if (isBuy) {
+                if (game.cash >= total) {
+                    game.cash -= total; asset.owned += qty;
+                    addLog("TRADING", `Beli ${qty} unit ${asset.id} senilai ${formatUSD(total)}`, "buy");
+                    showToast(`Berhasil Beli ${qty} unit ${asset.id}`, "success");
+                } else { showToast("Uang tunai tidak cukup!", "error"); }
+            } else {
+                if (asset.owned >= qty) {
+                    game.cash += total; asset.owned -= qty;
+                    addLog("TRADING", `Jual ${qty} unit ${asset.id} senilai ${formatUSD(total)}`, "sell");
+                    showToast(`Berhasil Jual ${qty} unit ${asset.id}`, "success");
+                } else { showToast("Aset portofolio tidak mencukupi!", "error"); }
+            }
+            saveGameToStorage();
+            updateUI(); renderQuickFeed();
+        }
+
+        function buyProperty(index) {
+            let prop = properties[index];
+            if (game.networkScore < prop.reqNet || game.analysisScore < prop.reqAna) {
+                showToast("Akses dikunci! Kualifikasi syarat tidak mencukupi.", "error"); return;
+            }
+            if (game.cash >= prop.price) {
+                game.cash -= prop.price; prop.owned++;
+                addLog("REAL ESTATE", `Membeli properti komersial: ${prop.name}`, "buy");
+                showToast(`Sukses Membeli ${prop.name}`, "success");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Uang kas tidak mencukupi!", "error"); }
+        }
+
+        function sellProperty(index) {
+            let prop = properties[index];
+            if (prop.owned > 0) {
+                let payout = prop.price * 0.95; game.cash += payout; prop.owned--;
+                addLog("REAL ESTATE", `Likuidasi penjualan properti ${prop.name}`, "sell");
+                showToast(`Sukses Menjual ${prop.name}`, "success");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Anda tidak memiliki unit properti ini!", "error"); }
+        }
+
+        function acquireCorporate(index) {
+            let corp = corporates[index];
+            if (game.networkScore < corp.reqNet || game.analysisScore < corp.reqAna) {
+                showToast("Otorisasi Gagal! Syarat kualifikasi belum terpenuhi.", "error"); return;
+            }
+            if (corp.owned) { showToast("Sudah diakuisisi!", "error"); return; }
+            if (game.cash >= corp.price) {
+                game.cash -= corp.price; corp.owned = true;
+                addLog("AKUISISI", `Berhasil mengambil alih manajemen penuh ${corp.name}`, "buy");
+                showToast(`Corporate ${corp.name} Diakuisisi!`, "success");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Kas modal tidak mencukupi!", "error"); }
+        }
+
+        function buildNetworkVIP(index) {
+            let v = networkVIP[index];
+            if (game.networkScore < v.minReqNet) {
+                showToast(`Ditolak! Anda butuh minimal 🤝 ${v.minReqNet} Pts Relasi.`, "error"); return;
+            }
+            if (game.cash >= v.cost) {
+                game.cash -= v.cost; game.networkScore += v.points;
+                addLog("RELASI VIP", `Agenda lobi eksklusif [${v.name}] berhasil terlaksana (+${v.points} Pts)`, "system");
+                showToast(`Lobi VIP Sukses! +${v.points} Pts`, "success");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Kas modal lobi tidak mencukupi!", "error"); }
+        }
+
+        function borrowMoney() {
+            let amount = Math.floor(parseFloat(document.getElementById("input-borrow").value));
+            if (isNaN(amount) || amount <= 0) return showToast("Input nominal salah!", "error");
+            let limit = game.salary > 0 ? game.salary * 8 : 1000;
+            if (amount <= limit) {
+                game.cash += amount; game.debt += amount;
+                addLog("BANK", `Pencairan dana kredit pinjaman eksekutif +${formatUSD(amount)}`, "system");
+                showToast("Pinjaman Kredit Dicairkan", "success");
+                document.getElementById("input-borrow").value = "";
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Melebihi batas kredit plafon!", "error"); }
+        }
+
+        function repayDebt() {
+            let amount = Math.floor(parseFloat(document.getElementById("input-repay").value));
+            if (isNaN(amount) || amount <= 0) return showToast("Input nominal salah!", "error");
+            if (game.cash >= amount) {
+                if (amount > game.debt) amount = game.debt;
+                game.cash -= amount; game.debt -= amount;
+                addLog("BANK", `Melunasi utang pokok kredit bank sebesar ${formatUSD(amount)}`, "system");
+                showToast("Utang Terbayar", "success");
+                document.getElementById("input-repay").value = "";
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Uang tunai tidak mencukupi!", "error"); }
+        }
+
+        function buyBond() {
+            let amount = Math.floor(parseFloat(document.getElementById("input-bond").value));
+            if (isNaN(amount) || amount <= 0) return showToast("Input nominal salah!", "error");
+            if (game.cash >= amount) {
+                game.cash -= amount; game.bonds.push({ amount: amount, days: 30 });
+                addLog("BANK", `Membeli produk obligasi terstruktur negara sebesar ${formatUSD(amount)}`, "system");
+                showToast("Obligasi Dibeli", "success");
+                document.getElementById("input-bond").value = "";
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Uang tunai tidak mencukupi!", "error"); }
+        }
+
+        function applyJob(id) {
+            let j = jobs.find(job => job.id === id);
+            if (game.analysisScore >= j.req && game.networkScore >= j.reqNet) {
+                game.jobName = j.name; game.salary = j.salary;
+                addLog("KARIR", `Mulai bekerja menduduki jabatan karir baru: ${j.name}`, "system");
+                showToast(`Selamat! Jabatan Baru: ${j.name}`, "success");
+                saveGameToStorage();
+                updateUI(); renderQuickFeed();
+            } else { showToast("Kualifikasi Ditangguhkan! Skor kompetensi belum mencukupi.", "error"); }
+        }
+
+        function generateAnalysisQuest() {
+            let stockAssets = assets.filter(a => a.pe !== null);
+            let targetStock = stockAssets[Math.floor(Math.random() * stockAssets.length)];
+            currentQuest = { id: targetStock.id, correct: targetStock.pe < targetStock.basePe ? "1" : "2" };
+            document.getElementById("analysis-quest-container").innerHTML = `
+                <div style="background:#020617; padding:12px; margin-top:10px; border-radius:6px; border: 1px solid var(--dark-gray);">
+                    <p>Evaluasi Fundamental Kunci: <strong>${targetStock.id}</strong> | Rasio P/E Riil: ${targetStock.pe.toFixed(1)} (Acuan Wajar P/E: ${targetStock.basePe})</p>
+                    <button class="btn btn-buy" onclick="submitAnswer('1')">Undervalued (Murah / Layak Beli)</button>
+                    <button class="btn btn-sell" onclick="submitAnswer('2')">Overvalued (Mahal / Layak Jual)</button>
+                </div>`;
+        }
+
+        function submitAnswer(ans) {
+            if (ans === currentQuest.correct) {
+                game.analysisScore += 10; showToast("Analisis Sempurna! +10 Pts Riset", "success");
+                addLog("ANALISIS", `Tepat mengevaluasi prospektus emiten ${currentQuest.id}`, "system");
+            } else { showToast("Gagal menganalisis pasar, kalkulasi salah!", "error"); }
+            document.getElementById("analysis-quest-container").innerHTML = "";
+            saveGameToStorage();
+            updateUI(); renderQuickFeed();
+        }
+
+        function switchTab(evt, id) {
+            ["tab-market", "tab-property", "tab-corporate", "tab-network", "tab-bank", "tab-career", "tab-analyze"].forEach(t => {
+                document.getElementById(t).classList.add("hidden");
+            });
+            document.getElementById(id).classList.remove("hidden");
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            if(evt) { evt.currentTarget.classList.add("active"); }
+        }
+
+        function toggleLogModal(show) {
+            let m = document.getElementById("log-modal");
+            if (show) {
+                m.classList.remove("hidden");
+                document.getElementById("log-target").innerHTML = game.logs.map(l => `
+                    <div class="log-entry ${l.type}"><span style="color:var(--orange)">${l.timestamp}</span> <b>[${l.category}]</b> ${l.msg}</div>
+                `).join('');
+            } else m.classList.add("hidden");
+        }
+
+        function renderQuickFeed() {
+            let container = document.getElementById("quick-log-container");
+            container.innerHTML = game.logs.slice(0, 7).map(l => `
+                <div class="mini-feed ${l.type}"><b>${l.timestamp}</b> [${l.category}] ${l.msg}</div>
+            `).join('');
+        }
+
+        function addLog(category, msg, type = 'default') {
+            game.logs.unshift({ timestamp: `[${game.day}/${game.month}/${game.year}]`, category, msg, type });
+        }
+
+        function formatUSD(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        function updateUI() {
+            document.getElementById("txt-cash").innerText = formatUSD(game.cash);
+            document.getElementById("txt-debt").innerText = formatUSD(game.debt);
+            document.getElementById("txt-date").innerText = `${game.day} ${monthNames[game.month-1]} ${game.year}`;
+            document.getElementById("txt-job").innerText = game.jobName;
+            document.getElementById("txt-network").innerText = `🤝 ${game.networkScore} | 🧠 ${game.analysisScore} Pts`;
+            
+            document.getElementById("txt-tax-bill").innerText = formatUSD(game.estimatedTax);
+            document.getElementById("txt-audit-risk").innerText = `${game.auditRisk}%`;
+
+            let synergyBonus = corporates.find(c => c.id === "corp1" && c.owned) ? 1.25 : 1.0;
+            let totalRent = properties.reduce((acc, p) => {
+                let rentVal = p.rent * p.owned;
+                if (p.id === "prop6") rentVal *= synergyBonus;
+                return acc + rentVal;
+            }, 0);
+
+            let totalDividend = corporates.reduce((acc, c) => acc + (c.owned ? c.dividend : 0), 0);
+            document.getElementById("summary-salary").innerText = formatUSD(game.salary);
+            document.getElementById("summary-rent").innerText = formatUSD(totalRent);
+            document.getElementById("summary-dividend").innerText = formatUSD(totalDividend);
+
+            let searchQuery = document.getElementById("market-search") ? document.getElementById("market-search").value.toLowerCase() : "";
+
+            let mHTML = '';
+            assets.forEach((a, i) => {
+                if (a.id.toLowerCase().includes(searchQuery) || a.name.toLowerCase().includes(searchQuery) || a.type.toLowerCase().includes(searchQuery)) {
+                    let valuation = a.pe ? (a.pe < a.basePe ? '<span class="valuation-badge val-undervalued">Murah</span>' : '<span class="valuation-badge val-overvalued">Mahal</span>') : '-';
+                    
+                    mHTML += `<tr>
+                        <td><b>${a.id}</b><br><small style="color:#64748b">${a.name}</small></td>
+                        <td><small style="color:#94a3b8">${a.type}</small></td>
+                        <td><b class="up">${formatUSD(a.price)}</b></td>
+                        <td>${a.pe ? a.pe.toFixed(1) : '-'}</td>
+                        <td>${valuation}</td>
+                        <td>${a.owned.toFixed(0)} Unit</td>
+                        <td><input type="number" id="qty-${a.id}" class="input-qty" value="10" min="1"></td>
+                        <td>
+                            <button class="btn btn-buy" onclick="tradeAsset(${i}, true)">Beli</button>
+                            <button class="btn btn-action" style="background:#06b6d4;" onclick="tradeAsset(${i}, true, true)">Max</button>
+                            <button class="btn btn-sell" onclick="tradeAsset(${i}, false)">Jual</button>
+                        </td>
+                    </tr>`;
+                }
+            });
+            document.getElementById("market-table-body").innerHTML = mHTML;
+
+            // Render Properti
+            let pHTML = '';
+            properties.forEach((p, i) => {
+                let isLocked = game.networkScore < p.reqNet || game.analysisScore < p.reqAna;
+                pHTML += `<div class="card-item" style="opacity: ${isLocked ? '0.6' : '1'}">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h4>🏢 ${p.name}</h4>
+                        ${isLocked ? `<span class="lock-badge">🔒 Butuh 🤝${p.reqNet} & 🧠${p.reqAna} Pts</span>` : `<span class="up">Milik: ${p.owned} Unit</span>`}
+                    </div>
+                    <p style="margin:5px 0; font-size:12.5px;">Harga: <b>${formatUSD(p.price)}</b> | Sewa: <span class="up">+${formatUSD(p.rent)}/Bln</span></p>
+                    <p style="color:#94a3b8; font-size:11.5px; margin-bottom:5px;">${p.desc}</p>
+                    <button class="btn btn-buy" onclick="buyProperty(${i})" ${isLocked?'disabled':''}>Beli</button>
+                    <button class="btn btn-sell" onclick="sellProperty(${i})" ${isLocked?'disabled':''}>Jual</button>
+                </div>`;
+            });
+            document.getElementById("property-list").innerHTML = pHTML;
+
+            // Render Korporasi
+            let cHTML = '';
+            corporates.forEach((c, i) => {
+                let isLocked = game.networkScore < c.reqNet || game.analysisScore < c.reqAna;
+                cHTML += `<div class="card-item" style="border-left: 4px solid ${c.owned ? 'var(--green)':'#475569'}; opacity: ${isLocked ? '0.6':'1'}">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h4>🏭 ${c.name}</h4>
+                        ${isLocked ? `<span class="lock-badge">🔒 Butuh 🤝${c.reqNet} & 🧠${c.reqAna} Pts</span>` : `<span>Status: ${c.owned ? '<b class="up">Holding Company</b>' : 'Swasta'}</span>`}
+                    </div>
+                    <p style="margin:5px 0; font-size:12.5px;">Valuasi: <b>${formatUSD(c.price)}</b> | Dividen: <span class="up">+${formatUSD(c.dividend)}/Bln</span></p>
+                    <p style="color:#94a3b8; font-size:11.5px; margin-bottom:5px;">${c.desc}</p>
+                    <button class="btn ${c.owned ? 'btn-buy':'btn-action'}" onclick="acquireCorporate(${i})" ${c.owned || isLocked ? 'disabled':''}>
+                        ${c.owned ? '✓ Sukses Holding' : 'Luncurkan Aksi Akuisisi Korporasi'}
+                    </button>
+                </div>`;
+            });
+            document.getElementById("corporate-list").innerHTML = cHTML;
+
+            // Render Hub Jaringan VIP
+            let nHTML = '';
+            networkVIP.forEach((v, i) => {
+                let isGatekept = game.networkScore < v.minReqNet;
+                nHTML += `<div class="card-item" style="background: ${isGatekept ? '#2d1410' : '#020617'}; border-color: ${isGatekept ? '#7c2d12' : '#334155'}">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h4>🤝 ${v.name}</h4>
+                        ${isGatekept ? `<span class="lock-badge">❌ Syarat Minimal: 🤝 ${v.minReqNet} Pts</span>` : `<span class="up" style="color:var(--teal)">✓ Sirkel Terbuka</span>`}
+                    </div>
+                    <p style="color:#94a3b8; font-size:12px; margin:5px 0;">${v.desc}<br>Biaya Lobi: <b>${formatUSD(v.cost)}</b> | Hasil: <span class="up">+${v.points} Pts</span></p>
+                    <button class="btn btn-action" onclick="buildNetworkVIP(${i})" ${isGatekept ? 'disabled' : ''}>Lakukan Hubungan Lobi VIP</button>
+                </div>`;
+            });
+            document.getElementById("network-list").innerHTML = nHTML;
+
+            // Render 12 Level Bursa Kerja
+            let jHTML = '';
+            jobs.forEach(j => {
+                let current = game.jobName === j.name;
+                jHTML += `<div class="card-item" style="background:${current?'#1e293b':''}">
+                    <h4>💼 ${j.name}</h4>
+                    <p style="margin:4px 0; font-size:12.5px;">Gaji: <span class="up">${formatUSD(j.salary)}/Bln</span> | Syarat: 🧠 ${j.req} Pts & 🤝 ${j.reqNet} Pts</p>
+                    <button class="btn btn-action" onclick="applyJob('${j.id}')" ${current?'disabled':''}>${current?'Sedang Menjabat':'Lamar Jabatan'}</button>
+                </div>`;
+            });
+            document.getElementById("career-list").innerHTML = jHTML;
+
+            let limit = game.salary > 0 ? game.salary * 8 : 1000;
+            document.getElementById("txt-credit-limit").innerText = formatUSD(limit);
+            document.getElementById("bonds-list").innerHTML = game.bonds.length === 0 ? "Tidak ada obligasi berjalan." : game.bonds.map(b => `- Pokok: $${b.amount} (${b.days} Hari Lagi)`).join("<br>");
+            
+            // Set visual status auto manager saat UI direfresh dari localstorage load
+            document.getElementById("status-auto-manager").innerText = game.autoManagerActive ? "AKTIF" : "NONAKTIF";
+            document.getElementById("status-auto-manager").style.color = game.autoManagerActive ? "var(--green)" : "var(--red)";
+        }
+
+        // ==========================================
+        // INITIALIZATION WITH ENGINE LOAD
+        // ==========================================
+        const dataLoaded = loadGameFromStorage();
+        if (dataLoaded) {
+            addLog("SYSTEM", "Progress finansial Anda berhasil dipulihkan dari memori lokal.", "system");
+        } else {
+            addLog("SYSTEM", "Terminal Kapitalis 1990 Berhasil Dimuat. Sistem Pajak Progresif & Rantai Sinergi Aktif.", "system");
+        }
+        updateUI(); 
+        renderQuickFeed();
+    </script>
+</body>
+</html>
